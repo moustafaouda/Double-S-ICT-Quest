@@ -1,0 +1,51 @@
+"""Double S ICT Quest voice recorder (run on Audi's PC).
+Reads lines.json ([{lang, text}]), records each new line with edge-tts:
+  English: en-US-AvaNeural (rate -8%)   Arabic: ar-EG-SalmaNeural (rate -10%)
+Writes mp3/<md5(lang|text)[:14]>.mp3 and manifest.json {lang|text: file}.
+Lines already recorded are skipped. At the end it zips manifest.json and the mp3 files
+of this list to Desktop\\ict_voices.zip, ready to upload to GitHub."""
+import asyncio, hashlib, json, os, sys, zipfile
+try:
+    import edge_tts
+except ImportError:
+    os.system(f'"{sys.executable}" -m pip install --quiet edge-tts')
+    import edge_tts
+HERE = os.path.dirname(os.path.abspath(__file__))
+VOICE = {'en': ('en-US-AvaNeural', '-8%'), 'ar': ('ar-EG-SalmaNeural', '-10%')}
+lines = json.load(open(os.path.join(HERE, 'lines.json'), encoding='utf-8'))
+os.makedirs(os.path.join(HERE, 'mp3'), exist_ok=True)
+man_p = os.path.join(HERE, 'manifest.json')
+man = json.load(open(man_p, encoding='utf-8')) if os.path.exists(man_p) else {}
+def fname(l): return hashlib.md5((l['lang'] + '|' + l['text']).encode('utf-8')).hexdigest()[:14] + '.mp3'
+todo = [l for l in lines if not os.path.exists(os.path.join(HERE, 'mp3', fname(l))) or os.path.getsize(os.path.join(HERE, 'mp3', fname(l))) < 800]
+print(f'{len(lines)} lines in the list, {len(todo)} to record')
+async def one(l, sem):
+    async with sem:
+        v, r = VOICE[l['lang']]
+        out = os.path.join(HERE, 'mp3', fname(l))
+        for tr in range(4):
+            try:
+                await edge_tts.Communicate(l['text'], v, rate=r).save(out)
+                if os.path.getsize(out) > 800: return True
+            except Exception as e:
+                await asyncio.sleep(2 + tr * 3)
+        print('FAILED:', l['lang'], l['text'][:60]); return False
+async def main():
+    sem = asyncio.Semaphore(4); done = 0
+    for i in range(0, len(todo), 40):
+        res = await asyncio.gather(*[one(l, sem) for l in todo[i:i + 40]])
+        done += sum(res); print(f'  recorded {done} of {len(todo)}')
+asyncio.run(main())
+for l in lines:
+    f = fname(l)
+    if os.path.exists(os.path.join(HERE, 'mp3', f)): man[l['lang'] + '|' + l['text']] = f
+json.dump(man, open(man_p, 'w', encoding='utf-8'), ensure_ascii=False)
+missing = [l for l in lines if not os.path.exists(os.path.join(HERE, 'mp3', fname(l)))]
+desk = os.path.join(os.path.expanduser('~'), 'Desktop', 'ict_voices.zip')
+with zipfile.ZipFile(desk, 'w', zipfile.ZIP_DEFLATED) as z:
+    z.write(man_p, 'manifest.json')
+    for l in lines:
+        p = os.path.join(HERE, 'mp3', fname(l))
+        if os.path.exists(p): z.write(p, 'mp3/' + fname(l))
+print(f'FINISHED. {len(lines) - len(missing)} of {len(lines)} lines ready. Zip: {desk}')
+if missing: print(f'{len(missing)} lines failed: run the same command again to retry them.')
