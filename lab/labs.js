@@ -31,7 +31,7 @@ st0:[
  {d:8,say:['Hello, agents! I am Bit. Oh no! My twelve memory chips flew away!','مَرْحَبًا أَيُّهَا الْعُمَلَاءُ! أَنَا بِتْ. يَا إِلَهِي! طَارَتْ رَقَائِقُ ذَاكِرَتِي الِاثْنَتَا عَشْرَةَ!'],
   draw:t=>IS(W_,H_,nightLab(1,t)+monitorG(420,252,150,{scr:desktopScr(134,77)})+bitG(200,140,.7,{pose:t<1.2?'wave':'worry',t,chest:t<1.2?'#22c55e':'#ef4444'})+chipFly(1.2,t))},
  {d:8,say:['Every lesson you finish brings back one chip. Let\'s start by meeting the computer on your desk!','كُلُّ دَرْسٍ تُنْهِيهِ يُعِيدُ رُقَاقَةً وَاحِدَةً. هَيَّا نَبْدَأُ بِالتَّعَرُّفِ عَلَى الْكُمْبِيُوتَرِ الَّذِي عَلَى مَكْتَبِكَ!'],
-  draw:t=>IS(W_,H_,nightLab(1,t)+monitorG(420,252,150,{scr:desktopScr(134,77)})+keyboardG(350,254,140,{labels:false,persp:.42})+bitG(200,150,.7,{pose:'point',t})+memChip(560,90,.6+Math.sin(t*3)*.04,'★')+pillI(560,150,'Boot Camp star chip','#7c3aed','#fff',14))}],
+  draw:t=>IS(W_,H_,nightLab(1,t)+monitorG(420,252,150,{scr:desktopScr(134,77)})+keyboardG(350,254,140,{labels:false,persp:.42})+bitG(200,150,.7,{pose:'point',t})+memChip(540,90,.6+Math.sin(t*3)*.04,'★')+pillI(540,150,'Boot Camp star chip','#7c3aed','#fff',14))}],
 st2:[
  {d:8,say:['Oh no! The Byte Bug took Bit\'s computer apart, and scattered the parts everywhere!','يَا إِلَهِي! فَكَّتْ حَشَرَةُ الْبَايْتِ كُمْبِيُوتَرَ بِتْ، وَبَعْثَرَتْ أَجْزَاءَهُ فِي كُلِّ مَكَانٍ!'],
   draw:t=>{const bx=-80+((t*120)%880);return IS(W_,H_,labBG(W_,H_,{dark:false,desk:[340,280,252]})+monitorG(120,330,110,{on:false})+towerG(560,336,.5,{on:false})+speakerG(250,334,.5)+printerG(440,340,.45)+keyboardG(60,318,120,{labels:false,persp:.4})+mouseG(360,322,.45,{cable:false,rot:40})+byteBugG(bx,300,.7,t)+pillI(bx,240,'hee hee!','#7c3aed','#fff',14))}},

@@ -1,5 +1,5 @@
 /* ICT Quest offline helper: keeps the whole site and all recorded voices on the laptop. */
-const VER='8f5b3ecdd0';
+const VER='779b5c444f';
 const APP='ictq-app-'+VER;
 const SHELL=["hub.js", "icon-192.png", "icon-512.png", "img/cover_city.webp", "img/cover_lab.webp", "index.html", "lab/art.js", "lab/data.js", "lab/index.html", "lab/labs.js", "manifest.webmanifest", "shared/core.css", "shared/core.js", "shared/ict.js", "shared/labkit.js", "./", "lab/"];
 const WORLDS=["hub", "lab"];
