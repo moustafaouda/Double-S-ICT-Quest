@@ -65,7 +65,7 @@ const vDone=()=>{VLOAD.done=true;vProg();VREADY_res()};
 const loadVoices=async()=>{const emb=document.querySelectorAll('script[type="application/x-voice"]');if(emb.length){for(const el of emb){await new Promise(r=>setTimeout(r,0));try{Object.assign(AUD,JSON.parse(el.textContent))}catch(e){}}vDone();return}
  const base=window.SQ_VOICE||'audio/';try{const idx=await(await fetch(base+'v_index.json',{cache:'no-cache'})).json();VLOAD.of=idx.length;
   if(!document.getElementById('vload')){const d=document.createElement('div');d.id='vload';document.body.appendChild(d)}vProg();
-  let cache=null;try{cache=await caches.open('sq-voices')}catch(e){}
+  let cache=null;try{cache=await caches.open('ictq-voices')}catch(e){}
   const urls=idx.map(f=>new URL(base+f,location.href).href);
   await Promise.all(urls.map(async url=>{try{let r=cache&&await cache.match(url);if(!r){r=await fetch(url);if(r.ok&&cache){try{await cache.put(url,r.clone())}catch(e){}}}if(r&&r.ok)Object.assign(AUD,await r.json())}catch(e){}VLOAD.n++;vProg()}));
   if(cache){try{const root=new URL(base,location.href).href;for(const k of await cache.keys()){if(k.url.startsWith(root)&&!urls.includes(k.url))cache.delete(k)}}catch(e){}}}catch(e){}vDone()};
