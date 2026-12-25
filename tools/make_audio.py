@@ -4,7 +4,7 @@ Reads lines.json ([{lang, text}]), records each new line with edge-tts:
 Voices v2 (Dec 25): slower and clearer, so every line is recorded again into mp3v2.
 Writes mp3/<md5(lang|text)[:14]>.mp3 and manifest.json {lang|text: file}.
 Lines already recorded are skipped. At the end it zips manifest.json and the mp3 files
-of this list to Desktop\\ict_voices_N.zip (several parts under 25 MB), ready to upload to GitHub."""
+of this list to the zips folder next to this script, ict_voices_N.zip (several parts under 25 MB), ready to upload to GitHub."""
 import asyncio, hashlib, json, os, sys, zipfile
 try:
     import edge_tts
@@ -43,7 +43,8 @@ for l in lines:
     if os.path.exists(os.path.join(HERE, MP3, f)): man[l['lang'] + '|' + l['text']] = f
 json.dump(man, open(man_p, 'w', encoding='utf-8'), ensure_ascii=False)
 missing = [l for l in lines if not os.path.exists(os.path.join(HERE, MP3, fname(l)))]
-desk = os.path.join(os.path.expanduser('~'), 'Desktop')
+desk = os.path.join(HERE, 'zips')  # zips go next to this script (Desktop can be missing or moved by OneDrive)
+os.makedirs(desk, exist_ok=True)
 for old in os.listdir(desk):
     if old.startswith('ict_voices') and old.endswith('.zip'): os.remove(os.path.join(desk, old))
 have = [l for l in lines if os.path.exists(os.path.join(HERE, MP3, fname(l)))]
@@ -60,5 +61,5 @@ for n, grp in enumerate(groups, 1):
     with zipfile.ZipFile(zp, 'w', zipfile.ZIP_DEFLATED) as z:
         if n == 1: z.write(man_p, 'manifest.json')
         for l in grp: z.write(os.path.join(HERE, MP3, fname(l)), 'mp3/' + fname(l))
-print(f'FINISHED. {len(lines) - len(missing)} of {len(lines)} lines ready. {len(zips)} zip files on your Desktop: ict_voices_1.zip to ict_voices_{len(zips)}.zip')
+print(f'FINISHED. {len(lines) - len(missing)} of {len(lines)} lines ready. {len(zips)} zip files in {desk}: ict_voices_1.zip to ict_voices_{len(zips)}.zip')
 if missing: print(f'{len(missing)} lines failed: run the same command again to retry them.')
