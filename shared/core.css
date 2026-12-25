@@ -228,3 +228,10 @@ body.talking #act .clockbtn{filter:grayscale(.85);opacity:.5}
 .chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .chips .chip2{width:46px;height:46px;border-radius:10px;display:grid;place-items:center;font-weight:900;color:#fde68a;background:#4c1d95;border:3px solid #7c3aed;opacity:.35}
 .chips .chip2.got{opacity:1;box-shadow:0 0 14px #facc15}
+
+/* camera zoom */
+.artbox{overflow:hidden}
+.artbox>svg{transition:transform .9s cubic-bezier(.45,0,.2,1);will-change:transform}
+.artbox.cam .hot,.artbox.cam .hotlbl{opacity:0;pointer-events:none;transition:opacity .3s}
+.artbox .camring{animation:camP 1.3s ease-in-out infinite;animation-play-state:running!important}
+@keyframes camP{0%,100%{stroke-opacity:1}50%{stroke-opacity:.35}}
