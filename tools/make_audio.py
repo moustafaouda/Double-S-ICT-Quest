@@ -1,6 +1,7 @@
 """Double S ICT Quest voice recorder (run on Audi's PC).
 Reads lines.json ([{lang, text}]), records each new line with edge-tts:
-  English: en-US-AvaNeural (rate -8%)   Arabic: ar-EG-SalmaNeural (rate -10%)
+  English: en-US-AvaNeural (rate -15%)   Arabic: ar-EG-SalmaNeural (rate -18%)
+Voices v2 (Dec 25): slower and clearer, so every line is recorded again into mp3v2.
 Writes mp3/<md5(lang|text)[:14]>.mp3 and manifest.json {lang|text: file}.
 Lines already recorded are skipped. At the end it zips manifest.json and the mp3 files
 of this list to Desktop\\ict_voices_N.zip (several parts under 25 MB), ready to upload to GitHub."""
@@ -11,18 +12,19 @@ except ImportError:
     os.system(f'"{sys.executable}" -m pip install --quiet edge-tts')
     import edge_tts
 HERE = os.path.dirname(os.path.abspath(__file__))
-VOICE = {'en': ('en-US-AvaNeural', '-8%'), 'ar': ('ar-EG-SalmaNeural', '-10%')}
+VOICE = {'en': ('en-US-AvaNeural', '-15%'), 'ar': ('ar-EG-SalmaNeural', '-18%')}
+MP3 = 'mp3v2'
 lines = json.load(open(os.path.join(HERE, 'lines.json'), encoding='utf-8'))
-os.makedirs(os.path.join(HERE, 'mp3'), exist_ok=True)
-man_p = os.path.join(HERE, 'manifest.json')
+os.makedirs(os.path.join(HERE, MP3), exist_ok=True)
+man_p = os.path.join(HERE, 'manifest_v2.json')
 man = json.load(open(man_p, encoding='utf-8')) if os.path.exists(man_p) else {}
 def fname(l): return hashlib.md5((l['lang'] + '|' + l['text']).encode('utf-8')).hexdigest()[:14] + '.mp3'
-todo = [l for l in lines if not os.path.exists(os.path.join(HERE, 'mp3', fname(l))) or os.path.getsize(os.path.join(HERE, 'mp3', fname(l))) < 800]
+todo = [l for l in lines if not os.path.exists(os.path.join(HERE, MP3, fname(l))) or os.path.getsize(os.path.join(HERE, MP3, fname(l))) < 800]
 print(f'{len(lines)} lines in the list, {len(todo)} to record')
 async def one(l, sem):
     async with sem:
         v, r = VOICE[l['lang']]
-        out = os.path.join(HERE, 'mp3', fname(l))
+        out = os.path.join(HERE, MP3, fname(l))
         for tr in range(4):
             try:
                 await edge_tts.Communicate(l['text'], v, rate=r).save(out)
@@ -38,19 +40,19 @@ async def main():
 asyncio.run(main())
 for l in lines:
     f = fname(l)
-    if os.path.exists(os.path.join(HERE, 'mp3', f)): man[l['lang'] + '|' + l['text']] = f
+    if os.path.exists(os.path.join(HERE, MP3, f)): man[l['lang'] + '|' + l['text']] = f
 json.dump(man, open(man_p, 'w', encoding='utf-8'), ensure_ascii=False)
-missing = [l for l in lines if not os.path.exists(os.path.join(HERE, 'mp3', fname(l)))]
+missing = [l for l in lines if not os.path.exists(os.path.join(HERE, MP3, fname(l)))]
 desk = os.path.join(os.path.expanduser('~'), 'Desktop')
 for old in os.listdir(desk):
     if old.startswith('ict_voices') and old.endswith('.zip'): os.remove(os.path.join(desk, old))
-have = [l for l in lines if os.path.exists(os.path.join(HERE, 'mp3', fname(l)))]
+have = [l for l in lines if os.path.exists(os.path.join(HERE, MP3, fname(l)))]
 PER = 800  # about 17 MB per zip, under GitHub's 25 MB upload limit
 zips = []
 for n, i in enumerate(range(0, max(len(have), 1), PER), 1):
     zp = os.path.join(desk, f'ict_voices_{n}.zip'); zips.append(zp)
     with zipfile.ZipFile(zp, 'w', zipfile.ZIP_DEFLATED) as z:
         if n == 1: z.write(man_p, 'manifest.json')
-        for l in have[i:i + PER]: z.write(os.path.join(HERE, 'mp3', fname(l)), 'mp3/' + fname(l))
+        for l in have[i:i + PER]: z.write(os.path.join(HERE, MP3, fname(l)), 'mp3/' + fname(l))
 print(f'FINISHED. {len(lines) - len(missing)} of {len(lines)} lines ready. {len(zips)} zip files on your Desktop: ict_voices_1.zip to ict_voices_{len(zips)}.zip')
 if missing: print(f'{len(missing)} lines failed: run the same command again to retry them.')
