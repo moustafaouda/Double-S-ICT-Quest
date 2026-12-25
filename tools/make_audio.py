@@ -47,12 +47,18 @@ desk = os.path.join(os.path.expanduser('~'), 'Desktop')
 for old in os.listdir(desk):
     if old.startswith('ict_voices') and old.endswith('.zip'): os.remove(os.path.join(desk, old))
 have = [l for l in lines if os.path.exists(os.path.join(HERE, MP3, fname(l)))]
-PER = 800  # about 17 MB per zip, under GitHub's 25 MB upload limit
+LIMIT = 20 * 1024 * 1024  # each zip stays under about 20 MB, below GitHub's 25 MB upload limit
+groups, cur, size = [], [], 0
+for l in have:
+    fs = os.path.getsize(os.path.join(HERE, MP3, fname(l)))
+    if cur and size + fs > LIMIT: groups.append(cur); cur, size = [], 0
+    cur.append(l); size += fs
+if cur or not groups: groups.append(cur)
 zips = []
-for n, i in enumerate(range(0, max(len(have), 1), PER), 1):
+for n, grp in enumerate(groups, 1):
     zp = os.path.join(desk, f'ict_voices_{n}.zip'); zips.append(zp)
     with zipfile.ZipFile(zp, 'w', zipfile.ZIP_DEFLATED) as z:
         if n == 1: z.write(man_p, 'manifest.json')
-        for l in have[i:i + PER]: z.write(os.path.join(HERE, MP3, fname(l)), 'mp3/' + fname(l))
+        for l in grp: z.write(os.path.join(HERE, MP3, fname(l)), 'mp3/' + fname(l))
 print(f'FINISHED. {len(lines) - len(missing)} of {len(lines)} lines ready. {len(zips)} zip files on your Desktop: ict_voices_1.zip to ict_voices_{len(zips)}.zip')
 if missing: print(f'{len(missing)} lines failed: run the same command again to retry them.')
