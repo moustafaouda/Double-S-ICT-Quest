@@ -62,13 +62,23 @@ const AUD={};let curA=null;
 let VLOAD={n:0,of:0,done:false},VREADY_res;const VREADY=new Promise(r=>VREADY_res=r);
 const vProg=()=>{const el=document.getElementById('vload');if(!el)return;if(VLOAD.done){el.remove();return}el.innerHTML=`🎙️ Loading voices… ${VLOAD.of?Math.round(VLOAD.n/VLOAD.of*100):0}% <span dir="rtl" style="font-size:16px">جَارٍ تَحْمِيلُ الْأَصْوَاتِ…</span>`};
 const vDone=()=>{VLOAD.done=true;vProg();VREADY_res()};
-const loadVoices=async()=>{const emb=document.querySelectorAll('script[type="application/x-voice"]');if(emb.length){for(const el of emb){await new Promise(r=>setTimeout(r,0));try{Object.assign(AUD,JSON.parse(el.textContent))}catch(e){}}vDone();return}
- const base=window.SQ_VOICE||'audio/';try{const idx=await(await fetch(base+'v_index.json',{cache:'no-cache'})).json();VLOAD.of=idx.length;
+/* voices are loaded on demand: v_map.json says which pack holds each line, so a line's pack is fetched the moment it is needed;
+   the other packs fill in quietly in the background, one at a time */
+const fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h.toString(36)};
+let VMAP=null,VIDX=[],VBASE='',vcache=null,VMAP_res;const VMAPP=new Promise(r=>VMAP_res=r);const VPK={};
+function vPack(i){if(VPK[i])return VPK[i];return VPK[i]=(async()=>{const url=new URL(VBASE+VIDX[i],location.href).href;for(let tr=0;tr<3;tr++){try{let r=vcache&&await vcache.match(url);if(!r){r=await fetch(url);if(r.ok&&vcache){try{await vcache.put(url,r.clone())}catch(e){}}}if(r&&r.ok){Object.assign(AUD,await r.json());VLOAD.n++;return true}}catch(e){}await new Promise(r=>setTimeout(r,400+tr*600))}delete VPK[i];return false})()}
+function vKeys(t,lang){const k=[lang+'|'+clean(t,lang)];try{if(P())k.push(lang+'|'+clean(stripName(t,PN()),lang))}catch(e){}return k}
+async function ensureV(t,lang='en'){if(recFor(t,lang))return true;await Promise.race([VMAPP,new Promise(r=>setTimeout(r,4000))]);if(!VMAP)return !!recFor(t,lang);for(const k of vKeys(t,lang)){const i=VMAP[fnv(k)];if(i!=null){await vPack(i);if(recFor(t,lang))return true}}return !!recFor(t,lang)}
+window.loadAllVoices=async()=>{await VMAPP;await Promise.all(VIDX.map((_,i)=>vPack(i)))};
+const loadVoices=async()=>{const emb=document.querySelectorAll('script[type="application/x-voice"]');if(emb.length){for(const el of emb){await new Promise(r=>setTimeout(r,0));try{Object.assign(AUD,JSON.parse(el.textContent))}catch(e){}}VMAP={};VMAP_res();vDone();return}
+ VBASE=window.SQ_VOICE||'audio/';try{try{vcache=await caches.open('ictq-voices')}catch(e){}
+  const idx=await(await fetch(VBASE+'v_index.json',{cache:'no-cache'})).json();VIDX=idx.filter(f=>!/^v_map/.test(f));VLOAD.of=VIDX.length;const mf=idx.find(f=>/^v_map/.test(f));
+  if(mf){const url=new URL(VBASE+mf,location.href).href;let r=vcache&&await vcache.match(url);if(!r){r=await fetch(url);if(r.ok&&vcache){try{await vcache.put(url,r.clone())}catch(e){}}}VMAP=await r.json();VMAP_res();vDone();
+   const urls=idx.map(f=>new URL(VBASE+f,location.href).href);if(vcache){try{const root=new URL(VBASE,location.href).href;for(const k of await vcache.keys()){if(k.url.startsWith(root)&&!urls.includes(k.url))vcache.delete(k)}}catch(e){}}
+   for(let i=0;i<VIDX.length;i++){await vPack(i);await new Promise(r=>setTimeout(r,120))}return}
+  /* older sites without a map: load every pack */
   if(!document.getElementById('vload')){const d=document.createElement('div');d.id='vload';document.body.appendChild(d)}vProg();
-  let cache=null;try{cache=await caches.open('ictq-voices')}catch(e){}
-  const urls=idx.map(f=>new URL(base+f,location.href).href);
-  await Promise.all(urls.map(async url=>{try{let r=cache&&await cache.match(url);if(!r){r=await fetch(url);if(r.ok&&cache){try{await cache.put(url,r.clone())}catch(e){}}}if(r&&r.ok)Object.assign(AUD,await r.json())}catch(e){}VLOAD.n++;vProg()}));
-  if(cache){try{const root=new URL(base,location.href).href;for(const k of await cache.keys()){if(k.url.startsWith(root)&&!urls.includes(k.url))cache.delete(k)}}catch(e){}}}catch(e){}vDone()};
+  await Promise.all(VIDX.map((_,i)=>vPack(i).then(vProg)));}catch(e){}VMAP=VMAP||{};VMAP_res();vDone()};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',loadVoices);else loadVoices();
 const VSTAT={rec:0,live:0,miss:[]};
 function stripName(t,n){t=String(t);if(!n)return t;const e=n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const re=/^[\x00-\x7f]+$/.test(n)?new RegExp('(,\\s*)?\\b'+e+'\\b(\\s*,)?','gi'):new RegExp('(,\\s*)?'+e+'(\\s*,)?','g');return t.replace(re,(m,a,b)=>a&&b?',':'').replace(/\s+([!?.,])/g,'$1').replace(/^\s*,\s*/,'').replace(/\s{2,}/g,' ').trim()}
@@ -80,7 +90,7 @@ let VB=0;const lockOn=()=>{VB++;document.body.classList.add('talking')},lockOff=
 function speakP0(t,o={}){const tok=actTok;return new Promise(res0=>{let settled=false,locked=false;const res=()=>{if(settled)return;settled=true;if(locked)lockOff();if(tok===actTok)res0()};
  if(!S.voice||(onBreak&&!o.brk)||!String(t).trim()){res();return}
  const lang=o.lang||'en';let rec=o.live?null:recFor(t,lang);
- if(!rec&&!o.live&&!VLOAD.done){Promise.race([VREADY,new Promise(r=>setTimeout(r,6000))]).then(()=>{if(tok!==actTok){res();return}speakP(t,o).then(res)});return}
+ if(!rec&&!o.live&&!o._v){ensureV(t,lang).then(()=>{if(tok!==actTok){res();return}speakP0(t,Object.assign({},o,{_v:1})).then(res)});return}
  if(rec)VSTAT.rec++;else if(!o.live){VSTAT.live++;VSTAT.miss.push(clean(t,lang).slice(0,60));if(VSTAT.miss.length>8)VSTAT.miss.shift()}
  const lk=inActivity&&!o.nolock&&!o.brk&&!DEV.on;if(lk){locked=true;lockOn()}
  keepAlive();
@@ -119,7 +129,8 @@ document.addEventListener('keydown',e=>{if(DEV.on&&e.key==='Escape')devSkip()});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',devBar);else devBar();
 
 /* mission narration: one clip when recorded, else 'Mission N.' + the text as two clips */
-function sayMission(i,t){const tx=clean(t,'en'),full=`Mission ${i+1}. ${tx}`;if(recFor(full,'en')||!VLOAD.done||!recFor(tx,'en'))return speakP(full);const p=speakP(`Mission ${i+1}.`),tk=spTok;return p.then(()=>{if(spTok===tk)return speakP(tx)})}
+function sayMission(i,t){const tx=clean(t,'en'),full=`Mission ${i+1}. ${tx}`;return Promise.all([ensureV(full),ensureV(tx)]).then(()=>sayMission0(i,t,tx,full))}
+function sayMission0(i,t,tx,full){if(recFor(full,'en')||!VLOAD.done||!recFor(tx,'en'))return speakP(full);const p=speakP(`Mission ${i+1}.`),tk=spTok;return p.then(()=>{if(spTok===tk)return speakP(tx)})}
 /* speak once the current narration has finished, so a question never cuts off the instruction before it */
 function speakNext(t,o={}){const tk=actTok,t0=performance.now();const go=()=>{if(tk!==actTok)return;if(VB&&performance.now()-t0<25000)return setTimeout(go,150);speak(t,o)};go()}
 function hush(){spTok++;stopA();try{speechSynthesis.cancel()}catch(e){}}
@@ -342,7 +353,7 @@ function learn2(id){const cards=LEARN[id];const all=[...cards,{mm:1}];let i=0;
   const box=$('act').querySelector('.artbox');if(box){box.classList.add('still');box.querySelectorAll('svg').forEach(s=>{try{s.pauseAnimations()}catch(e){}})}
   const lis=[...document.querySelectorAll('.bul li')];let busy=false;
   const mark=j=>lis.forEach((l,k)=>l.classList.toggle('cur',k===j));
-  const play=async(from,to)=>{busy=true;for(let j=from;j<to;j++){if(tok!==LTOK.n)return;mark(j);lis[j].classList.add('seen');await sayZoom(box,c.b[j],()=>tok===LTOK.n);if(tok!==LTOK.n)return;await zoomOff(box);if(tok!==LTOK.n)return}mark(-1);busy=false};
+  const play=async(from,to)=>{busy=true;for(let j=from;j<to;j++){if(tok!==LTOK.n)return;mark(j);lis[j].classList.add('seen');await sayZoom(box,c.b[j],()=>tok===LTOK.n);if(tok!==LTOK.n)return}await zoomOff(box);mark(-1);busy=false};
   lis.forEach((l,j)=>l.onclick=e=>{if(e.target.closest('.ar'))return;if(busy||!l.classList.contains('seen'))return;SFX.click();play(j,j+1)});
   $('sar').onclick=()=>{if(busy)return;play(0,c.b.length)};
   (async()=>{await speakP(c.h);if(tok!==LTOK.n)return;play(0,c.b.length)})()};draw()}
