@@ -1,7 +1,7 @@
 /* ---------- Double S ICT Quest hub: worlds map ---------- */
 const WORLDS=[
  {id:1,url:'lab/',em:'🤖',ch:'World 1 · Theme 1',title:"Bit's Lab: my computer world",ar:'مَعْمَلُ بِتْ: عَالَمُ الْكُمْبِيُوتَرِ',color:'#1d4ed8',img:'img/cover_lab.webp',ready:true},
- {id:2,url:'',em:'🛡️',ch:'World 2 · Theme 2',title:'Safe Online City',ar:'مَدِينَةُ الْإِنْتَرْنِتِ الْآمِنَةُ',color:'#0e7490',img:'img/cover_city.webp',ready:false}];
+ {id:2,url:'city/',em:'🛡️',ch:'World 2 · Theme 2',title:'Safe Online City',ar:'مَدِينَةُ الْإِنْتَرْنِتِ الْآمِنَةُ',color:'#0e7490',img:'img/cover_city.webp',ready:true}];
 function worldBadges(id){const p=wprog(id),g=((P().grand||{})[id])||{};const won=Object.keys(g).length;return `${p.boss?'🏆':''}${won>=5?'👑':''}`}
 function mapScreen(){const last=WORLDS.find(w=>w.id===S.lastWorld&&w.ready);
  return sayMe(`Hi ${NM()}! Pick a world to explore. ${AR('اخْتَرْ عَالَمًا لِتَسْتَكْشِفَهُ!')}`,'wave')

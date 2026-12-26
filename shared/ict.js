@@ -6,6 +6,7 @@ const IDEFS=`<defs>
 <linearGradient id="iWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e2a5a"/><stop offset=".55" stop-color="#2b3d7a"/><stop offset="1" stop-color="#3b4f94"/></linearGradient>
 <linearGradient id="iWallL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef4ff"/><stop offset="1" stop-color="#d9e5fb"/></linearGradient>
 <linearGradient id="iFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c3566"/><stop offset="1" stop-color="#171d3d"/></linearGradient>
+<linearGradient id="iFloorP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8cfa6"/><stop offset="1" stop-color="#c89f6c"/></linearGradient>
 <linearGradient id="iDesk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8a26a"/><stop offset=".18" stop-color="#c38a52"/><stop offset="1" stop-color="#8f5a2c"/></linearGradient>
 <linearGradient id="iDeskTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efc48e"/><stop offset="1" stop-color="#d9a466"/></linearGradient>
 <linearGradient id="iPlastic" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e8edf6"/><stop offset="1" stop-color="#b9c4d8"/></linearGradient>
@@ -126,7 +127,15 @@ const flowPk=(d,ch,c,dur=2.4,begin=0)=>`<g opacity="0">${packetG(0,0,ch,c,.8)}<a
 
 /* ---------- Bit's lab: the background room ----------
    dark = night lab with glowing shelves (story scenes), light = bright classroom-lab (learn cards) */
-function labBG(W,H,o={}){const fy=o.floor||H*.72,dark=o.dark!==false;let a=`<rect width="${W}" height="${fy}" fill="${dark?'url(#iWall)':'url(#iWallL)'}"/>`;
+/* painted backgrounds (ElevenLabs): wall/sky pictures bottom-aligned on the floor line */
+const BGP=k=>((typeof window!=='undefined'&&window.SQ_HUB)||'../')+'img/bg/'+k+'.webp';
+const bgImg=(k,W,h)=>`<image href="${BGP(k)}" x="0" y="0" width="${r1(W)}" height="${r1(h)}" preserveAspectRatio="xMidYMax slice"/>`;
+function labDesk(o,fy,H){const dx=o.desk[0],dw=o.desk[1],dy=o.desk[2]||fy-10;return `<rect x="${r1(dx)}" y="${r1(dy)}" width="${r1(dw)}" height="18" rx="5" fill="url(#iDeskTop)"/><rect x="${r1(dx)}" y="${r1(dy+14)}" width="${r1(dw)}" height="14" rx="3" fill="url(#iDesk)"/><rect x="${r1(dx+14)}" y="${r1(dy+26)}" width="14" height="${r1(H-dy-26)}" fill="#8f5a2c"/><rect x="${r1(dx+dw-28)}" y="${r1(dy+26)}" width="14" height="${r1(H-dy-26)}" fill="#8f5a2c"/>`}
+function labBG(W,H,o={}){const fy=o.floor||H*.72,dark=o.dark!==false;
+ if(window.PAINT_BG!==false){const k=dark?'bg_lab_night':(o.window===false&&o.shelf===false?'bg_plain':'bg_lab_day');let a=`<rect width="${W}" height="${fy}" fill="${dark?'#1e1b4b':'#e0e7ff'}"/>`+bgImg(k,W,fy)+(dark?'':`<rect width="${W}" height="${r1(fy)}" fill="#fff" opacity="${k==='bg_plain'?0:.08}"/>`);
+  a+=`<rect y="${r1(fy)}" width="${W}" height="${r1(H-fy)}" fill="${dark?'url(#iFloor)':'url(#iFloorP)'}"/>`+Array.from({length:Math.ceil(W/90)},(_,i)=>`<path d="M${i*90+((i%2)*30)} ${r1(fy+6)} V${H}" stroke="${dark?'#33407a':'#a97c4c'}" stroke-width="1.5" opacity=".5"/>`).join('')+`<path d="M0 ${r1(fy+(H-fy)*.45)} H${W}" stroke="${dark?'#33407a':'#a97c4c'}" stroke-width="1.5" opacity=".45"/><rect y="${r1(fy)}" width="${W}" height="6" fill="${dark?'#4c5aa0':'#f8fafc'}"/><rect y="${r1(fy+6)}" width="${W}" height="10" fill="#000" opacity=".08"/>`;
+  if(o.desk)a+=labDesk(o,fy,H);return a}
+ let a=`<rect width="${W}" height="${fy}" fill="${dark?'url(#iWall)':'url(#iWallL)'}"/>`;
  /* window with sunset city */
  if(o.window!==false){const wx=o.wx==null?W*.62:o.wx,wy=26,ww=Math.min(170,W*.27),wh=fy*.46,day=!dark;a+=`<rect x="${r1(wx)}" y="${wy}" width="${r1(ww)}" height="${r1(wh)}" rx="8" fill="${day?'#7cc4ff':'url(#iWin)'}" stroke="${dark?'#94a3b8':'#cbd5e1'}" stroke-width="5"/>`;
   if(day)a+=`<circle cx="${r1(wx+ww*.25)}" cy="${r1(wy+wh*.3)}" r="12" fill="#fde047"/><ellipse cx="${r1(wx+ww*.62)}" cy="${r1(wy+wh*.32)}" rx="22" ry="9" fill="#fff" opacity=".9"/>`;
@@ -139,7 +148,7 @@ function labBG(W,H,o={}){const fy=o.floor||H*.72,dark=o.dark!==false;let a=`<rec
  /* hanging lamps */
  if(o.lamps!==false&&(dark||o.lamps))[W*.3,W*.9].forEach(lx=>{a+=`<path d="M${r1(lx)} 0 V24" stroke="#94a3b8" stroke-width="2"/><path d="M${r1(lx-18)} 38 Q${r1(lx)} 14 ${r1(lx+18)} 38Z" fill="#f59e0b"/><ellipse cx="${r1(lx)}" cy="40" rx="10" ry="4" fill="#fef3c7"/><path d="M${r1(lx-18)} 40 L${r1(lx-90)} ${r1(fy)} L${r1(lx+90)} ${r1(fy)} L${r1(lx+18)} 40Z" fill="url(#iLamp)"/>`});
  a+=`<rect y="${r1(fy)}" width="${W}" height="${r1(H-fy)}" fill="${dark?'url(#iFloor)':'#c7d2fe'}"/><rect y="${r1(fy)}" width="${W}" height="6" fill="${dark?'#4c5aa0':'#a5b4fc'}"/>`;
- if(o.desk){const dx=o.desk[0],dw=o.desk[1],dy=o.desk[2]||fy-10;a+=`<rect x="${r1(dx)}" y="${r1(dy)}" width="${r1(dw)}" height="18" rx="5" fill="url(#iDeskTop)"/><rect x="${r1(dx)}" y="${r1(dy+14)}" width="${r1(dw)}" height="14" rx="3" fill="url(#iDesk)"/><rect x="${r1(dx+14)}" y="${r1(dy+26)}" width="14" height="${r1(H-dy-26)}" fill="#8f5a2c"/><rect x="${r1(dx+dw-28)}" y="${r1(dy+26)}" width="14" height="${r1(H-dy-26)}" fill="#8f5a2c"/>`}
+ if(o.desk)a+=labDesk(o,fy,H);
  return a}
 /* floating sparkles (decor for story/cheer) */
 const sparkles=(pts,c='#fde68a')=>pts.map(([x,y,s],i)=>`<g transform="translate(${x},${y}) scale(${s||1})"><path d="M0 -10 L2.5 -2.5 L10 0 L2.5 2.5 L0 10 L-2.5 2.5 L-10 0 L-2.5 -2.5Z" fill="${c}"><animate attributeName="opacity" values="0;1;0" dur="${1.6+i%3*.5}s" begin="${i*.3}s" repeatCount="indefinite"/></path></g>`).join('');

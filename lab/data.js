@@ -16,7 +16,7 @@ W1.breaks=[
  ['b-march','Be a printer! Walk in place and push out pretend paper 10 times!','كُنْ طَابِعَةً! امْشِ فِي مَكَانِكَ، وَأَخْرِجْ وَرَقًا خَيَالِيًّا عَشْرَ مَرَّاتٍ!','🖨️'],
  ['b-shake','Shake your hands like you are typing very fast, then rest them on your knees!','هُزَّ يَدَيْكَ كَأَنَّكَ تَكْتُبُ بِسُرْعَةٍ كَبِيرَةٍ، ثُمَّ أَرِحْهُمَا عَلَى رُكْبَتَيْكَ!','⌨️'],
  ['b-spin','Be a computer fan! Turn around slowly 3 times!','كُنْ مِرْوَحَةَ كُمْبِيُوتَرٍ! دُرْ حَوْلَ نَفْسِكَ بِبُطْءٍ ثَلَاثَ مَرَّاتٍ!','🌀']];
-initWorld(W1);
+/* initWorld(W1) runs in init.js, after every lesson file has added its lesson */
 
 const VOCAB={
  w0:[['computer','كُمْبِيُوتَرٌ'],['screen','شَاشَةٌ'],['keyboard','لَوْحَةُ الْمَفَاتِيحِ'],['mouse','فَأْرَةٌ'],['click','نَقْرَةٌ'],['drag','يَسْحَبُ'],['pointer','مُؤَشِّرٌ'],['key','مِفْتَاحٌ'],['space bar','مِفْتَاحُ الْمَسَافَةِ'],['touch screen','شَاشَةُ لَمْسٍ'],['system unit','وَحْدَةُ النِّظَامِ'],['letter','حَرْفٌ']],
