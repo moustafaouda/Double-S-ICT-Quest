@@ -1,28 +1,4 @@
 /* ===== Term 2, Unit 3, Lesson 1: The use of digital applications in daily life (book p.6-10) ===== */
-/* ---- town drawing kit (used by every World 3 lesson) ---- */
-const tw=(x,y,t,c='#0f172a',fs=15)=>pillI(x,y,t,c,'#ffffffee',fs);
-const scrP=(x,y,s,title,inner,o={})=>`<g transform="translate(${r1(x)},${r1(y)}) scale(${s})">${shadowI(0,156,70,8)}<rect x="-80" y="-150" width="160" height="300" rx="22" fill="#0f172a"/><rect x="-70" y="-132" width="140" height="262" rx="10" fill="${o.bg||'#f8fafc'}"/><rect x="-70" y="-132" width="140" height="30" rx="10" fill="${o.head||'#0e7490'}"/><text x="0" y="-112" text-anchor="middle" font-size="12" font-weight="900" fill="#fff">${title}</text><g transform="translate(0,-60)">${inner}</g><rect x="-20" y="138" width="40" height="5" rx="2.5" fill="#475569"/></g>`;
-const appG=(x,y,s,k)=>{const D={
- train:['#0ea5e9',`<rect x="-16" y="-14" width="32" height="24" rx="6" fill="#fff"/><rect x="-11" y="-9" width="9" height="8" fill="#0ea5e9"/><rect x="2" y="-9" width="9" height="8" fill="#0ea5e9"/><circle cx="-8" cy="14" r="3.5" fill="#fff"/><circle cx="8" cy="14" r="3.5" fill="#fff"/>`],
- museum:['#b45309',`<path d="M-18 -6 L0 -18 L18 -6Z" fill="#fff"/>${[-12,-4,4,12].map(c=>`<rect x="${c-2}" y="-4" width="4" height="16" fill="#fff"/>`).join('')}<rect x="-18" y="12" width="36" height="4" fill="#fff"/>`],
- bill:['#16a34a',`<rect x="-13" y="-17" width="26" height="34" rx="3" fill="#fff"/><path d="M-8 -9 h16 M-8 -2 h16 M-8 5 h10" stroke="#16a34a" stroke-width="2.5"/><circle cx="8" cy="11" r="5" fill="#facc15"/>`],
- chat:['#22c55e',`<path d="M-16 -12 h32 v20 h-18 l-8 8 v-8 h-6Z" fill="#fff"/><circle cx="-7" cy="-2" r="2.5" fill="#22c55e"/><circle cx="0" cy="-2" r="2.5" fill="#22c55e"/><circle cx="7" cy="-2" r="2.5" fill="#22c55e"/>`],
- plane:['#6366f1',`<path d="M-18 2 L18 -10 L10 0 L18 10Z" fill="#fff"/><path d="M-4 -2 L-10 -14 M-4 4 L-10 14" stroke="#fff" stroke-width="4"/>`],
- book:['#7c3aed',`<path d="M-16 -12 Q-8 -16 0 -11 Q8 -16 16 -12 V14 Q8 10 0 15 Q-8 10 -16 14Z" fill="#fff"/><path d="M0 -11 V15" stroke="#7c3aed" stroke-width="2"/>`],
- mail:['#dc2626',`<rect x="-16" y="-11" width="32" height="22" rx="3" fill="#fff"/><path d="M-16 -11 L0 3 L16 -11" stroke="#dc2626" stroke-width="2.5" fill="none"/>`],
- video:['#0891b2',`<rect x="-16" y="-10" width="22" height="20" rx="4" fill="#fff"/><path d="M6 -4 L16 -10 V10 L6 4Z" fill="#fff"/>`],
- map:['#0d9488',`<path d="M-16 -12 L-5 -16 L5 -12 L16 -16 V12 L5 16 L-5 12 L-16 16Z" fill="#fff"/><circle cx="2" cy="-2" r="5" fill="#dc2626"/>`],
- lab:['#db2777',`<path d="M-5 -16 h10 M-3 -16 V-4 L-13 12 Q-14 16 -9 16 H9 Q14 16 13 12 L3 -4 V-16" fill="#fff" stroke="#fff" stroke-width="2"/><circle cx="-2" cy="9" r="3" fill="#db2777"/>`],
- bank:['#1d4ed8',`<path d="M-18 -4 L0 -16 L18 -4Z" fill="#fff"/>${[-11,-3,5,13].map(c=>`<rect x="${c-2}" y="-2" width="4" height="13" fill="#fff"/>`).join('')}<rect x="-18" y="12" width="36" height="4" fill="#fff"/>`],
- photo:['#f59e0b',`<rect x="-16" y="-12" width="32" height="24" rx="4" fill="#fff"/><circle cx="-6" cy="-3" r="4" fill="#f59e0b"/><path d="M-14 10 L-3 0 L4 6 L9 2 L15 10Z" fill="#16a34a"/>`],
- globe:['#2563eb',`<circle r="16" fill="#fff"/><path d="M-16 0 H16 M0 -16 Q-10 0 0 16 Q10 0 0 -16" stroke="#2563eb" stroke-width="2.5" fill="none"/>`],
- people:['#0891b2',`<circle cx="-7" cy="-6" r="6" fill="#fff"/><circle cx="8" cy="-6" r="6" fill="#fff"/><path d="M-17 14 Q-7 0 3 14Z M-2 14 Q8 0 18 14Z" fill="#fff"/>`],
- news:['#475569',`<rect x="-15" y="-15" width="30" height="30" rx="3" fill="#fff"/><rect x="-11" y="-11" width="22" height="7" fill="#475569"/><path d="M-11 1 h22 M-11 6 h22 M-11 11 h14" stroke="#475569" stroke-width="2"/>`],
- lock:['#475569',`<rect x="-12" y="-4" width="24" height="18" rx="4" fill="#fff"/><path d="M-7 -4 V-9 A7 7 0 0 1 7 -9 V-4" stroke="#fff" stroke-width="4" fill="none"/>`]}[k]||['#64748b',''];
- return `<g transform="translate(${r1(x)},${r1(y)}) scale(${s})"><rect x="-26" y="-26" width="52" height="52" rx="14" fill="${D[0]}"/>${D[1]}</g>`};
-const ticketG=(x,y,s,t,c='#0ea5e9')=>`<g transform="translate(${r1(x)},${r1(y)}) scale(${s})"><path d="M-60 -24 H60 V-8 A8 8 0 0 0 60 8 V24 H-60 V8 A8 8 0 0 0 -60 -8Z" fill="#fff" stroke="${c}" stroke-width="3"/><path d="M28 -22 V22" stroke="${c}" stroke-width="2" stroke-dasharray="4 4"/><text x="-16" y="6" text-anchor="middle" font-size="14" font-weight="900" fill="${c}">${t}</text></g>`;
-const kidsTalk=(x,y,s=1)=>`${kidG(x-40,y,s,{shirt:'#0891b2'})}${kidG(x+40,y,s,{shirt:'#db2777',girl:1,hair:'#3b2416',armR:30})}`;
-
 W3X.l1={t:'1 · Digital apps in daily life',chip:1,ar:'اسْتِخْدَامُ التَّطْبِيقَاتِ الرَّقْمِيَّةِ فِي الْحَيَاةِ الْيَوْمِيَّةِ',acts:[['ts1','story','Story: Bit\'s busy day','🎬'],['tl1','learn','Learn: apps that help us','📖'],['appsort','sortL','Lab: how does this app help?','📱'],['apphelp','pickL','Lab: the app helper','🧩'],['tj1','journey','Put the steps in order','🔢'],['q1','quiz','Lesson 1 quiz','❓'],['wr1','written','Written answers: lesson 1','✍️'],['w1','words','Word builder: lesson 1 words','🔤']]};
 Object.assign(ACTAR,{ts1:'قِصَّةٌ: يَوْمُ بِتْ الْمَشْغُولُ',tl1:'تَعَلَّمْ: تَطْبِيقَاتٌ تُسَاعِدُنَا',appsort:'مُخْتَبَرٌ: كَيْفَ يُسَاعِدُ هَذَا التَّطْبِيقُ؟',apphelp:'مُخْتَبَرٌ: مُسَاعِدُ التَّطْبِيقَاتِ',tj1:'رَتِّبِ الْخُطُوَاتِ',q1:'اخْتِبَارُ الدَّرْسِ الْأَوَّلِ',wr1:'إِجَابَاتٌ مَكْتُوبَةٌ: الدَّرْسُ الْأَوَّلُ',w1:'بَانِي الْكَلِمَاتِ: كَلِمَاتُ الدَّرْسِ الْأَوَّلِ'});
 W3.roundsBy.tj1=[
